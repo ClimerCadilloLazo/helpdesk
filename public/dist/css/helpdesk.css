@@ -1,0 +1,74 @@
+/* =========================
+   HELP DESK - Figma Style
+   ========================= */
+
+/* Login full screen */
+.hd-login-bg{
+  min-height: 100vh;
+  width: 100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 1.25rem;
+  background: radial-gradient(circle at 50% 120%, rgba(255,255,255,0.12), transparent 55%),
+              linear-gradient(135deg, #dc3545 0%, #c82333 50%, #bd2130 100%);
+}
+
+/* Card */
+.hd-login-card{
+  max-width: 460px;
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(0,0,0,.25);
+}
+
+/* Icon container */
+.hd-login-icon{
+  width: 70px;
+  height: 70px;
+  border-radius: 18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  box-shadow: 0 10px 20px rgba(220,53,69,.35);
+}
+
+/* Titles */
+.hd-login-title{
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+}
+.hd-login-subtitle{
+  color: #6c757d;
+  margin: 0;
+}
+
+/* Button */
+.hd-btn-danger{
+  background:#dc3545;
+  border-color:#dc3545;
+}
+.hd-btn-danger:hover{
+  background:#c82333;
+  border-color:#c82333;
+}
+
+/* Inputs with icons */
+.hd-input-icon{
+  position:relative;
+}
+.hd-input-icon i{
+  position:absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color:#adb5bd;
+}
+.hd-input-icon input{
+  padding-left: 38px;
+}
+
