@@ -17,5 +17,7 @@ $options = [
 try {
   $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (Throwable $e) {
-  die('DB ERROR: ' . $e->getMessage());
+  error_log('[DB] Connection error: ' . $e->getMessage());
+  http_response_code(500);
+  exit('500 - Error interno de conexión a base de datos.');
 }

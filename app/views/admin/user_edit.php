@@ -8,6 +8,8 @@ require_once __DIR__ . '/../../models/User.php';
 requireRole(['admin']);
 
 $model = new User($pdo);
+$departments = $model->getDepartments(false);
+$roleProfiles = $model->getRoleProfiles(false);
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $user = $id > 0 ? $model->getById($id) : null;
@@ -26,7 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     'nombres' => $_POST['nombres'] ?? '',
     'apellidos' => $_POST['apellidos'] ?? '',
     'email' => $_POST['email'] ?? '',
-    'role' => $_POST['role'] ?? 'end_user',
+    'role_id' => (int)($_POST['role_id'] ?? 0),
+    'department_id' => (int)($_POST['department_id'] ?? 0),
   ];
 
   // password opcional
@@ -103,19 +106,38 @@ require __DIR__ . '/../layouts/sidebar_admin.php';
                        value="<?= htmlspecialchars((string)$user['email']) ?>">
               </div>
 
-              <div class="col-12 col-md-3">
-                <label class="form-label">Rol</label>
-                <select class="form-select" name="role">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Perfil (rol configurable)</label>
+                <select class="form-select" name="role_id" id="role_id" required>
+                  <option value="">Selecciona un perfil</option>
                   <?php
-                    $roles = ['admin'=>'admin','agent'=>'agent','end_user'=>'end_user'];
-                    $cur = (string)$user['role'];
-                    foreach ($roles as $val => $lbl):
+                    $curRoleProfile = (string)($user['role_id'] ?? '');
+                    foreach ($roleProfiles as $rp):
+                      $rid = (string)($rp['id'] ?? '');
                   ?>
-                    <option value="<?= $val ?>" <?= $cur === $val ? 'selected' : '' ?>>
-                      <?= $lbl ?>
+                    <option value="<?= (int)$rp['id'] ?>" data-system-role="<?= htmlspecialchars((string)($rp['system_role'] ?? 'end_user')) ?>" <?= ($curRoleProfile !== '' && $curRoleProfile === $rid) ? 'selected' : '' ?>>
+                      <?= htmlspecialchars((string)$rp['name']) ?><?= ((int)($rp['is_active'] ?? 1) === 0) ? ' (inactivo)' : '' ?>
                     </option>
                   <?php endforeach; ?>
                 </select>
+                <div class="form-text">El tipo de cuenta se define automáticamente según el perfil.</div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label">Departamento</label>
+                <select class="form-select" name="department_id" id="department_id">
+                  <option value="">Sin departamento</option>
+                  <?php
+                    $curDept = (string)($user['department_id'] ?? '');
+                    foreach ($departments as $d):
+                      $did = (string)($d['id'] ?? '');
+                  ?>
+                    <option value="<?= (int)$d['id'] ?>" <?= ($curDept !== '' && $curDept === $did) ? 'selected' : '' ?>>
+                      <?= htmlspecialchars((string)$d['name']) ?><?= ((int)($d['is_active'] ?? 1) === 0) ? ' (inactivo)' : '' ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <div class="form-text">Obligatorio para Agente y Usuario final.</div>
               </div>
 
               <div class="col-12 col-md-3">
@@ -146,5 +168,35 @@ require __DIR__ . '/../layouts/sidebar_admin.php';
     </div>
   </div>
 </main>
+
+<script>
+  (function () {
+    const roleProfile = document.getElementById('role_id');
+    const dept = document.getElementById('department_id');
+    if (!roleProfile || !dept) return;
+
+    const getSystemRole = () => {
+      const selected = roleProfile.options[roleProfile.selectedIndex];
+      if (!selected) return '';
+      return (selected.getAttribute('data-system-role') || '').toLowerCase();
+    };
+
+    const syncDeptRequired = () => {
+      const systemRole = getSystemRole();
+      const required = systemRole === 'agent' || systemRole === 'end_user';
+      dept.required = required;
+      if (!required) {
+        dept.setCustomValidity('');
+        return;
+      }
+      if (dept.value === '') dept.setCustomValidity('Selecciona un departamento para este rol.');
+      else dept.setCustomValidity('');
+    };
+
+    dept.addEventListener('change', () => dept.setCustomValidity(''));
+    roleProfile.addEventListener('change', syncDeptRequired);
+    syncDeptRequired();
+  })();
+</script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

@@ -10,6 +10,32 @@ class Sla
     $this->pdo = $pdo;
   }
 
+  private function tableExists(string $table): bool
+  {
+    $stmt = $this->pdo->prepare("
+      SELECT COUNT(*)
+      FROM information_schema.tables
+      WHERE table_schema = DATABASE()
+        AND table_name = ?
+      LIMIT 1
+    ");
+    $stmt->execute([$table]);
+    return ((int)$stmt->fetchColumn()) > 0;
+  }
+
+  private function ensureSettingsTable(): void
+  {
+    if ($this->tableExists('system_settings')) return;
+
+    $this->pdo->exec("
+      CREATE TABLE IF NOT EXISTS system_settings (
+        setting_key VARCHAR(100) NOT NULL PRIMARY KEY,
+        setting_value VARCHAR(255) NOT NULL,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+  }
+
   /* =========================
    * Policy
    * ========================= */
@@ -86,6 +112,34 @@ class Sla
       ':sm' => (int)$payload['resolve_minutes'],
       ':active' => (int)$payload['is_active'],
     ]);
+  }
+
+  public function getAutoCloseMinutes(): int
+  {
+    $this->ensureSettingsTable();
+
+    $stmt = $this->pdo->prepare("
+      SELECT setting_value
+      FROM system_settings
+      WHERE setting_key = 'tickets_auto_close_minutes'
+      LIMIT 1
+    ");
+    $stmt->execute();
+    $v = (int)($stmt->fetchColumn() ?: 0);
+    return max(0, $v);
+  }
+
+  public function saveAutoCloseMinutes(int $minutes): void
+  {
+    $this->ensureSettingsTable();
+    $minutes = max(0, $minutes);
+
+    $stmt = $this->pdo->prepare("
+      INSERT INTO system_settings (setting_key, setting_value, updated_at)
+      VALUES ('tickets_auto_close_minutes', :v, NOW())
+      ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = NOW()
+    ");
+    $stmt->execute([':v' => (string)$minutes]);
   }
 }
 

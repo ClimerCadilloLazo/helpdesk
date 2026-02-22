@@ -11,6 +11,7 @@ $user = $_SESSION['user'] ?? [];
 
 $model = new Ticket($pdo);
 $categories = $model->getCategories();
+$observerOptions = $model->getPotentialObserversForRequester((int)($user['id'] ?? 0));
 
 // Mensaje desde redirect (?msg=...)
 $msg = (string)($_GET['msg'] ?? '');
@@ -28,6 +29,7 @@ $old = [
   'urgency' => (string)($_POST['urgency'] ?? $_GET['urgency'] ?? 'low'),
   'priority' => (string)($_POST['priority'] ?? $_GET['priority'] ?? ''), // opcional (en MVP = urgency)
   'category_id' => (string)($_POST['category_id'] ?? $_GET['category_id'] ?? ''),
+  'observer_id' => (string)($_POST['observer_id'] ?? $_GET['observer_id'] ?? ''),
   'title' => (string)($_POST['title'] ?? $_GET['title'] ?? ''),
   'description' => (string)($_POST['description'] ?? $_GET['description'] ?? ''),
 ];

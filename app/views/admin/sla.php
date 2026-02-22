@@ -12,6 +12,16 @@ $type = (string)($_GET['type'] ?? 'incident');
 if (!in_array($type, ['incident','request'], true)) $type = 'incident';
 
 $policyName = (string)($policy['name'] ?? 'Sin policy');
+$autoCloseMinutes = (int)($autoCloseMinutes ?? 0);
+$autoCloseValue = $autoCloseMinutes;
+$autoCloseUnit = 'minutes';
+if ($autoCloseMinutes > 0 && $autoCloseMinutes % 1440 === 0) {
+  $autoCloseValue = (int)($autoCloseMinutes / 1440);
+  $autoCloseUnit = 'days';
+} elseif ($autoCloseMinutes > 0 && $autoCloseMinutes % 60 === 0) {
+  $autoCloseValue = (int)($autoCloseMinutes / 60);
+  $autoCloseUnit = 'hours';
+}
 
 function sel(string $a, string $b): string { return $a === $b ? 'selected' : ''; }
 ?>
@@ -54,6 +64,29 @@ function sel(string $a, string $b): string { return $a === $b ? 'selected' : '';
           <h3 class="card-title mb-0"><i class="bi bi-sliders"></i> Reglas por urgencia</h3>
           <div class="small text-muted mt-1">
             Configura tiempos para: <b><?= $type === 'incident' ? 'Incidencias' : 'Solicitudes / Requerimientos' ?></b>
+          </div>
+        </div>
+
+        <div class="card-body border-bottom">
+          <h4 class="h6 mb-3"><i class="bi bi-clock-history"></i> Cierre automático de tickets resueltos</h4>
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+              <label class="form-label">Tiempo</label>
+              <input type="number" min="0" class="form-control" name="auto_close_value" value="<?= $autoCloseValue ?>">
+            </div>
+            <div class="col-12 col-md-3">
+              <label class="form-label">Unidad</label>
+              <select class="form-select" name="auto_close_unit">
+                <option value="minutes" <?= sel($autoCloseUnit, 'minutes') ?>>minutos</option>
+                <option value="hours" <?= sel($autoCloseUnit, 'hours') ?>>horas</option>
+                <option value="days" <?= sel($autoCloseUnit, 'days') ?>>días</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="form-text">
+                0 desactiva el autocierre. Ejemplos: 8 horas, 24 horas, 2 días.
+              </div>
+            </div>
           </div>
         </div>
 

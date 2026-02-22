@@ -9,52 +9,133 @@
   display:flex;
   align-items:center;
   justify-content:center;
-  padding: 1.25rem;
-  background: radial-gradient(circle at 50% 120%, rgba(255,255,255,0.12), transparent 55%),
-              linear-gradient(135deg, #dc3545 0%, #c82333 50%, #bd2130 100%);
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,170,170,.22) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 82% 14%, rgba(255,170,170,.22) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 18% 80%, rgba(255,170,170,.18) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 76% 76%, rgba(255,170,170,.18) 0 3%, transparent 3.5%),
+    linear-gradient(140deg, #b8081f 0%, #d90429 100%);
+}
+
+.hd-login-centered{
+  width: min(640px, 100%);
+}
+
+.hd-login-brand{
+  color:#fff;
+}
+
+.hd-login-brand-logo{
+  width: 180px;
+  height: 74px;
+  margin: 0 auto .6rem;
+  border-radius: 14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 1.8rem;
+  padding: .35rem .6rem;
+  background: rgba(0,0,0,.18);
+  border: 1px solid rgba(255,255,255,.18);
+}
+.hd-login-brand-logo img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
 }
 
 /* Card */
 .hd-login-card{
-  max-width: 460px;
   width: 100%;
   border: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 45px rgba(0,0,0,.25);
+  box-shadow: 0 24px 48px rgba(0,0,0,.24);
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb;
+}
+
+.hd-login-card .card-body{
+  background: #ffffff !important;
+  color: #111827;
+  padding-top: 1.6rem !important;
+  padding-bottom: 1.6rem !important;
+}
+
+.hd-login-form-title{
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.hd-login-form-subtitle{
+  margin: .2rem 0 0;
+  color: #6b7280;
+  font-size: .95rem;
+}
+
+.hd-login-card .form-label,
+.hd-login-card .form-check-label{
+  color: #111827;
+}
+
+.hd-login-demo{
+  padding: .9rem;
+  border-radius: .65rem;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.hd-login-demo-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  margin-inline: auto;
+  font-size: 1.8rem;
+  color: #1d4ed8;
+  background: rgba(191,219,254,.55);
 }
 
 /* Icon container */
 .hd-login-icon{
-  width: 70px;
-  height: 70px;
-  border-radius: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   display:flex;
   align-items:center;
   justify-content:center;
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-  box-shadow: 0 10px 20px rgba(220,53,69,.35);
+  background: linear-gradient(135deg, #d90429 0%, #a4133c 100%);
+  box-shadow: 0 8px 14px rgba(217,4,41,.26);
 }
 
 /* Titles */
 .hd-login-title{
-  font-size: 1.75rem;
+  font-size: 2.05rem;
   font-weight: 700;
   margin: 0;
 }
 .hd-login-subtitle{
-  color: #6c757d;
+  color: rgba(255,255,255,.9);
   margin: 0;
 }
 
 /* Button */
 .hd-btn-danger{
-  background:#dc3545;
-  border-color:#dc3545;
+  background:#5f5f5f;
+  border-color:#5f5f5f;
+  font-weight: 600;
 }
 .hd-btn-danger:hover{
-  background:#c82333;
-  border-color:#c82333;
+  background:#4a4a4a;
+  border-color:#4a4a4a;
 }
 
 /* Inputs with icons */
@@ -70,5 +151,95 @@
 }
 .hd-input-icon input{
   padding-left: 38px;
+}
+
+.hd-login-card .form-control{
+  border-radius: .6rem;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+
+.hd-login-form-wrap{
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.hd-login-form-wrap .mb-3{
+  margin-bottom: .9rem !important;
+}
+
+.hd-login-form-wrap .form-check{
+  margin-top: .2rem;
+  margin-bottom: .9rem !important;
+}
+
+.hd-login-form-wrap .btn{
+  padding-top: .5rem !important;
+  padding-bottom: .5rem !important;
+}
+
+@media (max-width: 992px){
+  .hd-login-centered{ max-width: 500px; }
+  .hd-login-title{
+    font-size: 1.7rem;
+  }
+}
+
+/* Ticket detail */
+.hd-ticket-panel{
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+}
+.hd-ticket-section{
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  background: #fcfdff;
+}
+.hd-ticket-label{
+  font-size: .8rem;
+  color: #6c757d;
+  margin-bottom: .2rem;
+}
+.hd-ticket-conv{
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Agent dashboard charts */
+.agent-linechart{
+  height: 230px;
+  overflow: hidden;
+}
+
+.admin-linechart{
+  height: 245px;
+  overflow: hidden;
+}
+
+.agent-linechart svg,
+.admin-linechart svg{
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 768px){
+  .agent-linechart{
+    height: 205px;
+  }
+  .admin-linechart{
+    height: 210px;
+  }
+}
+
+.hd-kpi-link .card{
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.hd-kpi-link:hover .card{
+  transform: translateY(-2px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.12);
+  border-color: #cfe2ff;
 }
 

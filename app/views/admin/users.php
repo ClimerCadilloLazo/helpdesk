@@ -28,7 +28,11 @@ if ($action === 'delete' && $id > 0) {
 
 // listado
 $q = trim((string)($_GET['q'] ?? ''));
-$users = $model->getAll(500, $q);
+$roleFilter = trim((string)($_GET['role'] ?? ''));
+if (!in_array($roleFilter, ['admin', 'agent', 'end_user'], true)) {
+  $roleFilter = '';
+}
+$users = $model->getAll(500, $q, $roleFilter);
 
 $title = "Usuarios (Admin)";
 require __DIR__ . '/../layouts/head.php';
@@ -55,10 +59,18 @@ $hasActive = isset($users[0]) && array_key_exists('is_active', $users[0]);
 
       <form class="row g-2 mb-3" method="get" action="<?= BASE_URL ?>">
         <input type="hidden" name="route" value="admin-users">
-        <div class="col-12 col-md-6">
-          <input class="form-control" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Buscar por nombre, email, rol...">
+        <div class="col-12 col-md-5">
+          <input class="form-control" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Buscar por nombre, email, rol, departamento...">
         </div>
-        <div class="col-12 col-md-auto">
+        <div class="col-12 col-md-3">
+          <select class="form-select" name="role">
+            <option value="">Todos los roles</option>
+            <option value="admin" <?= $roleFilter === 'admin' ? 'selected' : '' ?>>Admin</option>
+            <option value="agent" <?= $roleFilter === 'agent' ? 'selected' : '' ?>>Agente</option>
+            <option value="end_user" <?= $roleFilter === 'end_user' ? 'selected' : '' ?>>Usuario</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-auto d-flex gap-2">
           <button class="btn btn-outline-secondary" type="submit">
             <i class="bi bi-search"></i> Buscar
           </button>
@@ -77,7 +89,9 @@ $hasActive = isset($users[0]) && array_key_exists('is_active', $users[0]);
                 <th>Nombres</th>
                 <th>Apellidos</th>
                 <th>Email</th>
-                <th>Rol</th>
+                <th>Rol sistema</th>
+                <th>Perfil</th>
+                <th>Departamento</th>
                 <th>Estado</th>
                 <th style="width:220px;">Acciones</th>
               </tr>
@@ -85,7 +99,7 @@ $hasActive = isset($users[0]) && array_key_exists('is_active', $users[0]);
             <tbody>
               <?php if (!$users): ?>
                 <tr>
-                  <td colspan="7" class="text-center text-muted">No hay usuarios.</td>
+                  <td colspan="9" class="text-center text-muted">No hay usuarios.</td>
                 </tr>
               <?php else: ?>
                 <?php foreach ($users as $u): ?>
@@ -99,6 +113,26 @@ $hasActive = isset($users[0]) && array_key_exists('is_active', $users[0]);
                     <td><?= htmlspecialchars((string)$u['apellidos']) ?></td>
                     <td><?= htmlspecialchars((string)$u['email']) ?></td>
                     <td><span class="badge bg-dark"><?= htmlspecialchars((string)$u['role']) ?></span></td>
+                    <td>
+                      <?php if (!empty($u['role_profile_name'])): ?>
+                        <?= htmlspecialchars((string)$u['role_profile_name']) ?>
+                        <?php if (array_key_exists('role_profile_active', $u) && (int)$u['role_profile_active'] === 0): ?>
+                          <span class="badge bg-secondary ms-1">inactivo</span>
+                        <?php endif; ?>
+                      <?php else: ?>
+                        <span class="text-muted">Sin perfil</span>
+                      <?php endif; ?>
+                    </td>
+                    <td>
+                      <?php if (!empty($u['department_name'])): ?>
+                        <?= htmlspecialchars((string)$u['department_name']) ?>
+                        <?php if (array_key_exists('department_active', $u) && (int)$u['department_active'] === 0): ?>
+                          <span class="badge bg-secondary ms-1">inactivo</span>
+                        <?php endif; ?>
+                      <?php else: ?>
+                        <span class="text-muted">Sin departamento</span>
+                      <?php endif; ?>
+                    </td>
                     <td>
                       <?php if (array_key_exists('is_active', $u)): ?>
                         <span class="badge bg-<?= $active ? 'success' : 'secondary' ?>">

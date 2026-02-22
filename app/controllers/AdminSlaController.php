@@ -36,6 +36,7 @@ class AdminSlaController
     $policyId = (int)($policy['id'] ?? 0);
 
     $rules = $policyId > 0 ? $this->sla->getRulesByPolicyId($policyId) : [];
+    $autoCloseMinutes = $this->sla->getAutoCloseMinutes();
 
     $title = "Configuración de SLA";
     require __DIR__ . '/../views/admin/sla.php';
@@ -61,6 +62,13 @@ class AdminSlaController
       header('Location: ' . BASE_URL . '?route=admin-sla&type=' . urlencode($type) . '&msg=' . urlencode('No existe policy default para este tipo.'));
       exit;
     }
+
+    $autoCloseValue = max(0, (int)($_POST['auto_close_value'] ?? 0));
+    $autoCloseUnit = (string)($_POST['auto_close_unit'] ?? 'hours');
+    if (!in_array($autoCloseUnit, ['minutes', 'hours', 'days'], true)) {
+      $autoCloseUnit = 'hours';
+    }
+    $this->sla->saveAutoCloseMinutes($this->toMinutes($autoCloseValue, $autoCloseUnit));
 
     foreach (['low','medium','high','critical'] as $u) {
       $respValue = max(1, (int)($_POST["resp_value_$u"] ?? 1));

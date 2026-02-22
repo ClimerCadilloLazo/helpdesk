@@ -15,6 +15,10 @@ $filters = [
   'type'     => (string)($_GET['type'] ?? ''),
   'priority' => (string)($_GET['priority'] ?? ''),
 ];
+$agentStatuses = ['new','open','in_progress','on_hold','resolved'];
+if ($filters['status'] !== '' && !in_array($filters['status'], $agentStatuses, true)) {
+  $filters['status'] = '';
+}
 
 // Mensaje flash por querystring (redirect del controller)
 $flash = trim((string)($_GET['msg'] ?? ''));
@@ -25,6 +29,7 @@ $tickets = $model->getUnassigned();
 
 if (!empty($tickets)) {
   $tickets = array_values(array_filter($tickets, function(array $t) use ($filters) {
+    if (!in_array((string)($t['status'] ?? ''), ['new','open','in_progress','on_hold','resolved'], true)) return false;
     if ($filters['status'] !== '' && (string)($t['status'] ?? '') !== $filters['status']) return false;
     if ($filters['type'] !== '' && (string)($t['type'] ?? '') !== $filters['type']) return false;
     if ($filters['priority'] !== '' && (string)($t['priority'] ?? '') !== $filters['priority']) return false;
@@ -46,6 +51,26 @@ function badgeStatus(string $s): string {
     'resolved' => 'success',
     'closed' => 'dark',
     default => 'secondary'
+  };
+}
+
+function labelStatus(string $s): string {
+  return match ($s) {
+    'new' => 'Nuevo',
+    'open' => 'Abierto',
+    'in_progress' => 'En proceso',
+    'on_hold' => 'En espera',
+    'resolved' => 'Resuelto',
+    'closed' => 'Cerrado',
+    default => $s
+  };
+}
+
+function labelType(string $t): string {
+  return match ($t) {
+    'incident' => 'Incidente',
+    'service_request', 'request' => 'Solicitud',
+    default => $t
   };
 }
 ?>
@@ -74,9 +99,9 @@ function badgeStatus(string $s): string {
               <label class="form-label">Estado</label>
               <select class="form-select" name="status">
                 <option value="">(todos)</option>
-                <?php foreach (['new','open','in_progress','on_hold','resolved','closed'] as $s): ?>
+                <?php foreach ($agentStatuses as $s): ?>
                   <option value="<?= $s ?>" <?= ($filters['status'] === $s ? 'selected' : '') ?>>
-                    <?= $s ?>
+                    <?= labelStatus($s) ?>
                   </option>
                 <?php endforeach; ?>
               </select>
@@ -86,8 +111,8 @@ function badgeStatus(string $s): string {
               <label class="form-label">Tipo</label>
               <select class="form-select" name="type">
                 <option value="">(todos)</option>
-                <option value="incident" <?= ($filters['type'] === 'incident' ? 'selected' : '') ?>>incident</option>
-                <option value="request"  <?= ($filters['type'] === 'request'  ? 'selected' : '') ?>>request</option>
+                <option value="incident" <?= ($filters['type'] === 'incident' ? 'selected' : '') ?>>Incidente</option>
+                <option value="service_request"  <?= ($filters['type'] === 'service_request'  ? 'selected' : '') ?>>Solicitud</option>
               </select>
             </div>
 
@@ -150,7 +175,7 @@ function badgeStatus(string $s): string {
                     <td><?= htmlspecialchars((string)$t['priority']) ?></td>
                     <td>
                       <span class="badge bg-<?= badgeStatus((string)$t['status']) ?>">
-                        <?= htmlspecialchars((string)$t['status']) ?>
+                        <?= htmlspecialchars(labelStatus((string)$t['status'])) ?>
                       </span>
                     </td>
                     <td><?= htmlspecialchars((string)$t['created_at']) ?></td>
